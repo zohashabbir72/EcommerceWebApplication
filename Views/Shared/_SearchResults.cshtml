@@ -1,0 +1,42 @@
+﻿@model IEnumerable<EcommerceMVC.Models.Product>
+
+@if (Model != null && Model.Any())
+{
+    @foreach (var product in Model.Take(10))
+    {
+        <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="text-decoration-none">
+            <div class="d-flex align-items-center p-2 border-bottom search-result-item">
+                <img src="@product.ImageUrl" alt="@product.Name" style="width: 50px; height: 50px; object-fit: contain;" class="me-3">
+                <div class="flex-grow-1">
+                    <h6 class="mb-0 text-dark">@product.Name</h6>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-primary fw-bold">$@product.Price.ToString("F2")</span>
+                        @if (product.OldPrice.HasValue)
+                        {
+                            <span class="text-muted text-decoration-line-through small">$@product.OldPrice.Value.ToString("F2")</span>
+                        }
+                    </div>
+                    <small class="text-muted">@product.Category</small>
+                </div>
+            </div>
+        </a>
+    }
+
+    @if (Model.Count() > 10)
+    {
+        <div class="text-center p-2">
+            <a href="@Url.Action("Index", "Products", new { search = ViewBag.Query, category = ViewBag.Category })"
+               class="text-primary text-decoration-none">
+                View all @Model.Count() results <i class="fa fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+    }
+}
+else
+{
+    <div class="p-4 text-center">
+        <i class="fa fa-search fa-2x text-muted mb-3"></i>
+        <p class="text-muted mb-0">No products found</p>
+        <small class="text-muted">Try different keywords</small>
+    </div>
+}

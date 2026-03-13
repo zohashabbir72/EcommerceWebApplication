@@ -1,0 +1,45 @@
+﻿
+
+
+@model IEnumerable<EcommerceMVC.Models.Order>
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4">My Orders</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fa fa-shopping-bag fa-4x text-muted mb-3"></i>
+            <h5>No orders yet</h5>
+            <p class="text-muted">Start shopping to see your orders here</p>
+            <a href="@Url.Action("Index", "Products")" class="btn btn-primary">Shop Now</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var order in Model)
+            {
+                <div class="col-12 mb-3">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white d-flex justify-content-between">
+                            <span><strong>Order #:</strong> @order.Id</span>
+                            <span class="badge bg-@(order.Status == "Delivered" ? "success" : "warning")">@order.Status</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <p><strong>Date:</strong> @order.OrderDate.ToString("MMM dd, yyyy")</p>
+                                    <p><strong>Total:</strong> $@order.TotalAmount</p>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <a href="@Url.Action("Details", new { id = order.Id })" class="btn btn-outline-primary">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

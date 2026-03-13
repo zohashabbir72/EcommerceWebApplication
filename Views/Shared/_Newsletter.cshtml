@@ -1,0 +1,41 @@
+﻿
+
+@{
+    var successMessage = TempData["NewsletterSuccess"] as string;
+    var errorMessage = TempData["NewsletterError"] as string;
+    var subscriberCount = ViewBag.SubscriberCount ?? 15000;
+}
+
+<section class="newsletter-wrapper py-5 bg-light">
+    <div class="container text-center">
+        <h4 class="fw-bold mb-1">Subscribe on our newsletter</h4>
+        <p class="text-muted mb-2">Get daily news on incoming offers from many suppliers all over the world</p>
+        <p class="text-primary small mb-4">Join @subscriberCount.ToString("N0")+ subscribers</p>
+
+        @if (!string.IsNullOrEmpty(successMessage))
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @successMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @errorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <form class="d-flex justify-content-center gap-2 newsletter-form" asp-action="SubscribeNewsletter" method="post">
+            <div class="input-group" style="max-width: 400px;">
+                <span class="input-group-text bg-white border-end-0">
+                    <i class="fa fa-envelope text-muted"></i>
+                </span>
+                <input type="email" name="email" class="form-control border-start-0 shadow-none" placeholder="Enter your email" required>
+            </div>
+            <button type="submit" class="btn btn-primary px-4 fw-bold">Subscribe</button>
+        </form>
+    </div>
+</section>

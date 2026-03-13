@@ -1,0 +1,468 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@using System.Linq
+@model EcommerceMVC.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<!-- 1. Hero Section with Categories -->
+<div class="container mt-4">
+    <div class="main-hero-wrapper p-3 bg-white border rounded shadow-sm">
+        <div class="row g-3">
+            <!-- Left Sidebar Categories -->
+            <div class="col-lg-3 d-none d-lg-block">
+                <div class="nav flex-column category-nav">
+                    @if (Model.Categories != null && Model.Categories.Any())
+                    {
+                        @foreach (var category in Model.Categories.Take(8))
+                        {
+                            <a class="nav-link" href="@Url.Action("Index", "Products", new { category = category.Name })">
+                                @category.Name
+                            </a>
+                        }
+                        <a class="nav-link" href="@Url.Action("Index", "Products")">More category</a>
+                    }
+                </div>
+            </div>
+
+            <!-- Center Hero Banner -->
+            <div class="col-lg-6">
+                <div class="hero-banner p-5 text-dark rounded" style="background-image: url('/images/banners/hero.jpg'); background-color: #AFDCD3; background-size: cover;">
+                    <h3 class="fw-normal">Latest trending</h3>
+                    <h2 class="fw-bold">Electronic items</h2>
+                    <a href="@Url.Action("Index", "Products", new { category = "Computer and tech" })"
+                       class="btn btn-white bg-white mt-3 px-4 border">Shop Now</a>
+                </div>
+            </div>
+
+            <!-- Right Side User Cards -->
+            @* <div class="col-lg-3">
+                <div class="d-flex flex-column gap-2 h-100">
+                    <div class="user-card p-3 rounded" style="background-color: #E3F0FF;">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="avatar me-2 bg-secondary rounded-circle" style="width:40px; height:40px;">
+                                <img src="/images/avatar.jpg" class="rounded-circle w-100 h-100" style="object-fit: cover;" />
+                            </div>
+                            <span class="fw-normal" style="font-size: 14px; color: #1C1C1C; line-height: 1.2;">
+                                Hi, user<br>let's get started
+                            </span>
+                        </div>
+                        <button class="btn btn-primary btn-sm w-100 mb-2">Join now</button>
+                        <button class="btn btn-white bg-white btn-sm w-100 text-primary border">Log in</button>
+                    </div>
+                    <div class="promo-card p-3 rounded text-white" style="background-color: #F38332;">
+                        <i class="fa fa-gift me-2"></i>Get US $10 off with a new supplier
+                    </div>
+                    <div class="promo-card p-3 rounded text-white" style="background-color: #55BDC3;">
+                        <i class="fa fa-paper-plane me-2"></i>Send quotes with supplier preferences
+                    </div>
+                </div>
+            </div> *@
+            <!-- Right Side User Cards -->
+            <div class="col-lg-3">
+                <div class="d-flex flex-column gap-2 h-100">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <!-- Logged In User Card -->
+                        <div class="user-card p-3 rounded" style="background-color: #E3F0FF;">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="avatar me-2 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
+                                     style="width:50px; height:50px; font-size: 24px;">
+                                    @User.Identity.Name.Substring(0, 1).ToUpper()
+                                </div>
+                                <div>
+                                    <span class="fw-bold d-block" style="font-size: 16px; color: #1C1C1C;">
+                                        @User.Identity.Name.Split('@')[0]
+                                    </span>
+                                    <small class="text-muted">Welcome back!</small>
+                                </div>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <a href="@Url.Action("Profile", "Account")" class="btn btn-outline-primary btn-sm">
+                                    <i class="fa fa-user me-2"></i>My Profile
+                                </a>
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="btn btn-white bg-white btn-sm w-100 text-danger border">
+                                        <i class="fa fa-sign-out me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Guest User Card - WITH WORKING BUTTONS -->
+                        <div class="user-card p-3 rounded" style="background-color: #E3F0FF;">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="avatar me-2 bg-secondary rounded-circle d-flex align-items-center justify-content-center text-white"
+                                     style="width:40px; height:40px;">
+                                    <i class="fa fa-user"></i>
+                                </div>
+                                <span class="fw-normal" style="font-size: 14px; color: #1C1C1C; line-height: 1.2;">
+                                    Hi, user<br>let's get started
+                                </span>
+                            </div>
+
+                            <!-- ✅ Join Now button - Register page -->
+                            <a href="@Url.Action("Register", "Account")" class="btn btn-primary btn-sm w-100 mb-2">
+                                <i class="fa fa-user-plus me-2"></i>Join now
+                            </a>
+
+                            <!-- ✅ Log in button - Login page -->
+                            <a href="@Url.Action("Login", "Account")" class="btn btn-white bg-white btn-sm w-100 text-primary border">
+                                <i class="fa fa-sign-in me-2"></i>Log in
+                            </a>
+                        </div>
+                    }
+
+                    <!-- Promo Cards (unchanged) -->
+                    <div class="promo-card p-3 rounded text-white" style="background-color: #F38332;">
+                        <i class="fa fa-gift me-2"></i>Get US $10 off with a new supplier
+                    </div>
+                    <div class="promo-card p-3 rounded text-white" style="background-color: #55BDC3;">
+                        <i class="fa fa-paper-plane me-2"></i>Send quotes with supplier preferences
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Deals and Offers Section -->
+<section class="mt-5 border rounded bg-white overflow-hidden">
+    <div class="row g-0">
+        <div class="col-md-3 p-4 border-end">
+            <h5 class="fw-bold">Deals and offers</h5>
+            <p class="text-muted">Hygiene equipments</p>
+            <div class="d-flex text-center mt-3" id="countdown">
+                <div class="bg-secondary text-white p-2 rounded me-1"><b id="days">04</b><br><small>Days</small></div>
+                <div class="bg-secondary text-white p-2 rounded me-1"><b id="hours">13</b><br><small>Hour</small></div>
+                <div class="bg-secondary text-white p-2 rounded me-1"><b id="mins">34</b><br><small>Min</small></div>
+                <div class="bg-secondary text-white p-2 rounded"><b id="secs">56</b><br><small>Sec</small></div>
+            </div>
+        </div>
+
+        <!-- Deal Products -->
+        @if (Model.DealsAndOffers != null && Model.DealsAndOffers.Any())
+        {
+            @foreach (var product in Model.DealsAndOffers.Take(5))
+            {
+                <div class="col p-4 border-end text-center">
+                    <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="text-decoration-none text-dark">
+                        <img src="@product.ImageUrl" height="100" alt="@product.Name" />
+                        <p class="mt-2 mb-0 fw-bold">@product.Name</p>
+                        @if (product.OldPrice.HasValue && product.OldPrice > product.Price)
+                        {
+                            var discount = ((product.OldPrice.Value - product.Price) / product.OldPrice.Value * 100);
+                            <span class="badge bg-danger rounded-pill">-@discount.ToString("F0")%</span>
+                        }
+                    </a>
+                </div>
+            }
+        }
+    </div>
+</section>
+<!-- Category Blocks -->
+<section>
+    <div class="container mt-4">
+        <!-- Home and outdoor block - Link to Home interiors category -->
+        <div class="category-block bg-white border rounded mb-4 d-flex overflow-hidden">
+            <div class="category-sidebar-banner p-4" style="background-image: url('/images/home.png'); background-size: cover; width: 280px;">
+                <h5 class="fw-bold mb-3">Home and outdoor</h5>
+                <a href="@Url.Action("Index", "Products", new { category = "Home interiors" })"
+                   class="btn btn-white bg-white border px-3 btn-sm shadow-sm">Source now</a>
+            </div>
+            <div class="category-items flex-grow-1">
+                <div class="row g-0 h-100">
+                    <!-- Soft chairs -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Home interiors", search = "chair" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Soft chairs</p>
+                            <span class="text-muted small">From <br>USD 19</span>
+                            <img src="/images/products/sofa.jpg" class="float-end" width="60" alt="chair">
+                        </a>
+                    </div>
+                    <!-- Lamp -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Home interiors", search = "lamp" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Lamp</p>
+                            <span class="text-muted small">From <br>USD 19</span>
+                            <img src="/images/products/lamp.jpg" class="float-end" width="60" alt="lamp">
+                        </a>
+                    </div>
+                    <!-- Matress -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Home interiors", search = "matress" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Matress</p>
+                            <span class="text-muted small">From <br>USD 19</span>
+                            <img src="/images/products/matress.jpg" class="float-end" width="60" alt="matress">
+                        </a>
+                    </div>
+                    <!-- Pot -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Home interiors", search = "pot" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Pot</p>
+                            <span class="text-muted small">From <br>USD 19</span>
+                            <img src="/images/products/pot.jpg" class="float-end" width="60" alt="pot">
+                        </a>
+                    </div>
+                    <!-- Kitchen mixer -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Tools and equipments", search = "mixer" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Kitchen mixer</p>
+                            <span class="text-muted small">From <br>USD 100</span>
+                            <img src="/images/products/juicer.jpg" class="float-end" width="60" alt="mixer">
+                        </a>
+                    </div>
+                    <!-- Coffee machine -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Tools and equipments", search = "coffee" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Coffee</p>
+                            <span class="text-muted small">From <br>USD 39</span>
+                            <img src="/images/products/coffee.jpg" class="float-end" width="60" alt="coffee">
+                        </a>
+                    </div>
+                    <!-- Decor -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Home interiors" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Wooden Decor Item</p>
+                            <span class="text-muted small">From <br>USD 19</span>
+                            <img src="/images/products/decor.jpg" class="float-end" width="60" alt="decor">
+                        </a>
+                    </div>
+                    <!-- Plant -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Home interiors", search = "plant" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Plant</p>
+                            <span class="text-muted small">From <br>USD 10</span>
+                            <img src="/images/products/plant.jpg" class="float-end" width="60" alt="coffee">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Consumer electronics block - Link to Computer and tech category -->
+        <div class="category-block bg-white border rounded mb-4 d-flex overflow-hidden">
+            <div class="category-sidebar-banner p-4" style="background-image: url('/images/electronic.png'); background-size: cover; width: 280px;">
+                <h5 class="fw-bold mb-3">Consumer electronics and gadgets</h5>
+                <a href="@Url.Action("Index", "Products", new { category = "Computer and tech" })"
+                   class="btn btn-white bg-white border px-3 btn-sm shadow-sm">Source now</a>
+            </div>
+            <div class="category-items flex-grow-1">
+                <div class="row g-0 h-100">
+                    <!-- Smart watches -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Computer and tech", search = "watch" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Smart watches</p>
+                            <span class="text-muted small">From <br>USD 19</span>
+                            <img src="/images/products/8.jpg" class="float-end" width="60" alt="watch">
+                        </a>
+                    </div>
+                    <!-- Cameras -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Computer and tech", search = "camera" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Cameras</p>
+                            <span class="text-muted small">From <br>USD 89</span>
+                            <img src="/images/products/6.jpg" class="float-end" width="60" alt="camera">
+                        </a>
+                    </div>
+                    <!-- Headphones -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Computer and tech", search = "headphone" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Headphones</p>
+                            <span class="text-muted small">From <br>USD 10</span>
+                            <img src="/images/products/9.jpg" class="float-end" width="60" alt="headphones">
+                        </a>
+                    </div>
+                    <!-- Electric kettle -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Tools and equipments", search = "kettle" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Electric kettle</p>
+                            <span class="text-muted small">From <br>USD 240</span>
+                            <img src="/images/products/10.jpg" class="float-end" width="60" alt="kettle">
+                        </a>
+                    </div>
+                   
+                    <!-- Gaming set -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Computer and tech", search = "gaming" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Gaming set</p>
+                            <span class="text-muted small">From <br>USD 35</span>
+                            <img src="/images/products/5.jpg" class="float-end" width="60" alt="gaming">
+                        </a>
+                    </div>
+                    <!-- Laptops & PC -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Computer and tech", search = "laptop" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Laptops & PC</p>
+                            <span class="text-muted small">From <br>USD 340</span>
+                            <img src="/images/products/7.jpg" class="float-end" width="60" alt="laptop">
+                        </a>
+                    </div>
+                    <!-- Smartphones -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Computer and tech", search = "phone" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Smartphones</p>
+                            <span class="text-muted small">From <br>USD 19</span>
+                            <img src="/images/products/2.jpg" class="float-end" width="60" alt="phone">
+                        </a>
+                    </div>
+                    <!-- Canon -->
+                    <div class="col-md-3 border-start border-bottom p-3 item-box">
+                        <a href="@Url.Action("Index", "Products", new { category = "Tools and equipments", search = "kettle" })" class="text-decoration-none text-dark">
+                            <p class="mb-0 small">Mobile </p>
+                            <span class="text-muted small">From <br>USD 240</span>
+                            <img src="/images/products/1.jpg" class="float-end" width="60" alt="kettle">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+        <!-- Inquiry Section -->
+        <div class="inquiry-section rounded p-5 text-white position-relative overflow-hidden" style="background-image: url('/images/background.png'); background-size: cover;">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <h2 class="fw-bold mb-3">An easy way to send requests to all suppliers</h2>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt.</p>
+                </div>
+                <div class="col-lg-5">
+                    <div class="bg-white p-4 rounded text-dark shadow">
+                        <h5 class="fw-bold mb-3">Send quote to suppliers</h5>
+                        <form asp-action="SendInquiry" method="post">
+                            <input type="text" name="product" class="form-control mb-3" placeholder="What item you need?">
+                            <textarea name="details" class="form-control mb-3" rows="3" placeholder="Type more details"></textarea>
+                            <div class="d-flex gap-2 mb-3">
+                                <input type="number" name="quantity" class="form-control" placeholder="Quantity">
+                                <select name="unit" class="form-select">
+                                    <option>Pcs</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary px-4">Send inquiry</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<!-- Recommended items -->
+<section class="container mt-5">
+    <h4 class="fw-bold mb-4">Recommended items</h4>
+
+    <div class="row row-cols-lg-5 row-cols-md-3 row-cols-2 g-4">
+        @if (Model.RecommendedItems != null && Model.RecommendedItems.Any())
+        {
+            // Pehle 5 dynamic products dikhao
+            @foreach (var product in Model.RecommendedItems.Take(10))
+            {
+                <div class="col">
+                    <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="text-decoration-none">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="text-center p-3">
+                                <img src="@product.ImageUrl" class="img-fluid" style="height: 150px; object-fit: contain;" alt="@product.Name">
+                            </div>
+                            <div class="card-body p-3 pt-0">
+                                <h5 class="fw-bold text-dark mb-2">$@product.Price.ToString("F2")</h5>
+                                <p class="card-text text-muted small">@product.Name</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        }
+
+        
+    </div>
+</section>
+
+<!-- Services Section -->
+<section>
+    <div class="container mt-5">
+        <h4 class="fw-bold mb-4">Our extra services</h4>
+        <div class="row g-3 mb-5">
+            @if (Model.Services != null && Model.Services.Any())
+            {
+                @foreach (var service in Model.Services.Take(4))
+                {
+                    <div class="col-lg-3 col-md-6">
+                        <div class="service-card border rounded bg-white overflow-hidden position-relative h-100">
+                            <div class="service-img" style="background-image: url('@service.ImageUrl'); height: 120px; background-size: cover;"></div>
+                            <div class="p-3">
+                                <p class="mb-0 fw-medium">@service.Title</p>
+                            </div>
+                            <div class="service-icon shadow-sm">
+                                <i class="fa @service.Icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+        <!-- Suppliers by region -->
+        <h4 class="fw-bold mb-4">Suppliers by region</h4>
+        <div class="row row-cols-lg-5 row-cols-md-3 row-cols-2 g-3">
+            @if (Model.Suppliers != null && Model.Suppliers.Any())
+            {
+                @foreach (var supplier in Model.Suppliers.Take(10))
+                {
+                    <div class="col">
+                        <div class="d-flex align-items-center">
+                            <img src="@supplier.FlagIcon" class="me-2" width="28" alt="@supplier.Country">
+                            <div>
+                                <p class="mb-0 small fw-bold">@supplier.Name</p>
+                                <small class="text-muted" style="font-size: 11px;">@supplier.Website</small>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+<!-- 8. Newsletter -->
+@await Html.PartialAsync("_Newsletter")
+
+@section Scripts {
+    <script>
+        // Countdown Timer
+        function updateCountdown() {
+            var countDownDate = new Date();
+            countDownDate.setDate(countDownDate.getDate() + 4);
+
+            var x = setInterval(function() {
+                var now = new Date().getTime();
+                var distance = countDownDate - now;
+
+                var days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                $('#days').text(days.toString().padStart(2, '0'));
+                $('#hours').text(hours.toString().padStart(2, '0'));
+                $('#mins').text(minutes.toString().padStart(2, '0'));
+                $('#secs').text(seconds.toString().padStart(2, '0'));
+
+                if (distance < 0) {
+                    clearInterval(x);
+                    $('#countdown').html('<div class="bg-secondary text-white p-2 rounded">Offer Expired</div>');
+                }
+            }, 1000);
+        }
+
+        $(document).ready(function() {
+            updateCountdown();
+        });
+    </script>
+}

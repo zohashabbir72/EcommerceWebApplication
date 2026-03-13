@@ -1,0 +1,261 @@
+﻿
+
+@model IEnumerable<string>
+
+<div class="filter-sidebar">
+    <!-- Category Filter -->
+    <div class="filter-group py-3 border-bottom">
+        <div class="d-flex justify-content-between align-items-center mb-2" data-bs-toggle="collapse" href="#categoryCollapse">
+            <h6 class="filter-title mb-0">Category</h6>
+            <i class="fa fa-chevron-up text-muted"></i>
+        </div>
+        <div class="collapse show" id="categoryCollapse">
+            <ul class="list-unstyled mb-0">
+                @if (Model != null)
+                {
+                    @foreach (var category in Model.Take(5))
+                    {
+                        <li>
+                            <a href="@Url.Action("Index", "Products", new { category })"
+                               class="filter-link @(ViewBag.CurrentCategory == category ? "text-primary fw-bold" : "")">
+                                @category
+                            </a>
+                        </li>
+                    }
+                }
+                <li><a href="@Url.Action("Index", "Products")" class="filter-link text-primary mt-1">See all</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Brands Filter -->
+    <div class="filter-group py-3 border-bottom">
+        <div class="d-flex justify-content-between align-items-center mb-3" data-bs-toggle="collapse" href="#brandsCollapse">
+            <h6 class="filter-title mb-0">Brands</h6>
+            <i class="fa fa-chevron-up text-muted"></i>
+        </div>
+        <div class="collapse show" id="brandsCollapse">
+            <div class="form-check mb-2">
+                <input class="form-check-input custom-check" type="checkbox" id="brand1">
+                <label class="form-check-label" for="brand1">Samsung</label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input custom-check" type="checkbox" id="brand2">
+                <label class="form-check-label" for="brand2">Apple</label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input custom-check" type="checkbox" id="brand3">
+                <label class="form-check-label" for="brand3">Huawei</label>
+            </div>
+            <a href="#" class="text-primary text-decoration-none small">See all</a>
+        </div>
+    </div>
+
+    <!-- ✅ Price Range Filter -->
+    <div class="filter-group py-3 border-bottom">
+        <h6 class="fw-bold mb-3">Price range</h6>
+        <form method="get" action="@Url.Action("Index", "Products")" id="priceFilterForm">
+            <!-- Preserve existing filters -->
+            <input type="hidden" name="category" value="@ViewBag.CurrentCategory" />
+            <input type="hidden" name="search" value="@ViewBag.SearchTerm" />
+
+            <div class="d-flex gap-2 mt-2">
+                <div class="col-6">
+                    <label class="small text-muted">Min</label>
+                    <input type="number" name="minPrice" class="form-control form-control-sm"
+                           placeholder="0" value="@(ViewBag.MinPrice ?? 0)" min="0">
+                </div>
+                <div class="col-6">
+                    <label class="small text-muted">Max</label>
+                    <input type="number" name="maxPrice" class="form-control form-control-sm"
+                           placeholder="999999" value="@(ViewBag.MaxPrice ?? 999999)" min="0">
+                </div>
+            </div>
+
+            <!-- Range Slider (Optional) -->
+            <div class="mt-3 px-2">
+                <input type="range" class="form-range" min="0" max="1000" step="10"
+                       id="priceSlider" oninput="updatePriceLabels(this.value)">
+                <div class="d-flex justify-content-between small text-muted mt-1">
+                    <span>$0</span>
+                    <span>$1000+</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-white border w-100 btn-sm mt-3 text-primary shadow-sm">
+                Apply Price Filter
+            </button>
+        </form>
+    </div>
+
+    <!-- Condition Filter -->
+    <div class="filter-group py-3 border-top">
+        <h6 class="fw-bold d-flex justify-content-between align-items-center">
+            Condition
+        </h6>
+        <div class="mt-3">
+            <div class="form-check mb-2 small text-muted">
+                <input class="form-check-input" type="radio" name="condition" checked>
+                <label class="form-check-label">Any</label>
+            </div>
+            <div class="form-check mb-2 small text-muted">
+                <input class="form-check-input" type="radio" name="condition">
+                <label class="form-check-label">New</label>
+            </div>
+            <div class="form-check mb-2 small text-muted">
+                <input class="form-check-input" type="radio" name="condition">
+                <label class="form-check-label">Refurbished</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ratings Filter -->
+    <div class="filter-group py-3 border-top">
+        <h6 class="fw-bold d-flex justify-content-between align-items-center">
+            Ratings
+        </h6>
+        <div class="mt-3">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox">
+                <label class="form-check-label text-warning small">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                </label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox">
+                <label class="form-check-label text-warning small">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Optional: Update range slider
+    function updatePriceLabels(value) {
+        // You can update the min/max inputs here
+        if(value > 0) {
+            document.querySelector('input[name="maxPrice"]').value = value;
+        }
+    }
+
+    // Optional: Real-time price filter
+    document.getElementById('priceFilterForm')?.addEventListener('submit', function(e) {
+        const min = document.querySelector('input[name="minPrice"]').value;
+        const max = document.querySelector('input[name="maxPrice"]').value;
+
+        if(min && max && parseFloat(min) > parseFloat(max)) {
+            e.preventDefault();
+            alert('Minimum price cannot be greater than maximum price');
+        }
+    });
+</script>
+@* 
+@model IEnumerable<string>
+
+<div class="filter-sidebar">
+    <div class="filter-group py-3 border-bottom">
+        <div class="d-flex justify-content-between align-items-center mb-2" data-bs-toggle="collapse" href="#categoryCollapse">
+            <h6 class="filter-title mb-0">Category</h6>
+            <i class="fa fa-chevron-up text-muted"></i>
+        </div>
+        <div class="collapse show" id="categoryCollapse">
+            <ul class="list-unstyled mb-0">
+                @if (Model != null)
+                {
+                    foreach (var category in Model.Take(5))
+                    {
+                        <li>
+                            <a href="@Url.Action("Category", "Product", new { category })" class="filter-link @(ViewBag.CurrentCategory == category ? "text-primary fw-bold" : "")">
+                                @category
+                            </a>
+                        </li>
+                    }
+                }
+                <li><a href="@Url.Action("Index", "Product")" class="filter-link text-primary mt-1">See all</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="filter-group py-3 border-bottom">
+        <div class="d-flex justify-content-between align-items-center mb-3" data-bs-toggle="collapse" href="#brandsCollapse">
+            <h6 class="filter-title mb-0">Brands</h6>
+            <i class="fa fa-chevron-up text-muted"></i>
+        </div>
+        <div class="collapse show" id="brandsCollapse">
+            <div class="form-check mb-2">
+                <input class="form-check-input custom-check" type="checkbox" id="brand1">
+                <label class="form-check-label" for="brand1">Samsung</label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input custom-check" type="checkbox" id="brand2">
+                <label class="form-check-label" for="brand2">Apple</label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input custom-check" type="checkbox" id="brand3">
+                <label class="form-check-label" for="brand3">Huawei</label>
+            </div>
+            <a href="#" class="text-primary text-decoration-none small">See all</a>
+        </div>
+    </div>
+
+    <div class="filter-group py-3 border-bottom">
+        <h6 class="fw-bold mb-3">Price range</h6>
+        <form method="get" action="@Url.Action("Index", "Product")">
+            <input type="hidden" name="category" value="@ViewBag.CurrentCategory" />
+            <input type="hidden" name="search" value="@ViewBag.SearchTerm" />
+            <div class="d-flex gap-2 mt-2">
+                <div class="col-6">
+                    <label class="small text-muted">Min</label>
+                    <input type="number" name="minPrice" class="form-control form-control-sm" placeholder="0" value="@Context.Request.Query["minPrice"]">
+                </div>
+                <div class="col-6">
+                    <label class="small text-muted">Max</label>
+                    <input type="number" name="maxPrice" class="form-control form-control-sm" placeholder="999999" value="@Context.Request.Query["maxPrice"]">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-white border w-100 btn-sm mt-3 text-primary shadow-sm">Apply</button>
+        </form>
+    </div>
+
+    <div class="filter-group py-3 border-top">
+        <h6 class="fw-bold d-flex justify-content-between align-items-center">
+            Condition
+        </h6>
+        <div class="mt-3">
+            <div class="form-check mb-2 small text-muted">
+                <input class="form-check-input" type="radio" name="condition" checked>
+                <label class="form-check-label">Any</label>
+            </div>
+            <div class="form-check mb-2 small text-muted">
+                <input class="form-check-input" type="radio" name="condition">
+                <label class="form-check-label">New</label>
+            </div>
+            <div class="form-check mb-2 small text-muted">
+                <input class="form-check-input" type="radio" name="condition">
+                <label class="form-check-label">Refurbished</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-group py-3 border-top">
+        <h6 class="fw-bold d-flex justify-content-between align-items-center">
+            Ratings
+        </h6>
+        <div class="mt-3">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox">
+                <label class="form-check-label text-warning small">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                </label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox">
+                <label class="form-check-label text-warning small">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                </label>
+            </div>
+        </div>
+    </div>
+</div> *@

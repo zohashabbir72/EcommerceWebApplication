@@ -1,0 +1,186 @@
+﻿
+
+@model EcommerceMVC.Models.Product
+
+@{
+    ViewData["Title"] = Model?.Name ?? "Product Details";
+}
+
+<!-- Product Details Section -->
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Products", new { category = Model.Category })">@Model.Category</a></li>
+            <li class="breadcrumb-item active">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Product Image -->
+        <div class="col-md-6 mb-4">
+            <div class="border rounded p-4 text-center bg-light">
+                <img src="@Model.ImageUrl" class="img-fluid" style="max-height: 400px; object-fit: contain;" alt="@Model.Name">
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="col-md-6">
+            <h1 class="fw-bold mb-3">@Model.Name</h1>
+
+            <!-- Rating -->
+            <div class="d-flex align-items-center mb-3">
+                <div class="text-warning me-2">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        if (i <= Math.Floor(Model.Rating))
+                        {
+                            <i class="fa fa-star"></i>
+                        }
+                        else if (i - 0.5 <= Model.Rating)
+                        {
+                            <i class="fa-solid fa-star-half-stroke"></i>
+                        }
+                        else
+                        {
+                            <i class="fa-regular fa-star"></i>
+                        }
+                    }
+                </div>
+                <span class="fw-bold me-2">@Model.Rating.ToString("F1")</span>
+                <span class="text-muted">(@Model.Orders reviews)</span>
+                <span class="mx-2">|</span>
+                <span class="text-muted">@Model.Orders sold</span>
+            </div>
+
+            <!-- Price -->
+            <div class="mb-4">
+                @if (Model.OldPrice.HasValue && Model.OldPrice > Model.Price)
+                {
+                    <span class="text-danger fw-bold h2">$@Model.Price.ToString("F2")</span>
+                    <span class="text-muted text-decoration-line-through ms-2">$@Model.OldPrice.Value.ToString("F2")</span>
+                    <span class="badge bg-danger ms-2">Save $@((Model.OldPrice.Value - Model.Price).ToString("F2"))</span>
+                }
+                else
+                {
+                    <span class="fw-bold h2">$@Model.Price.ToString("F2")</span>
+                }
+            </div>
+
+            <!-- Stock Status -->
+            <div class="mb-3">
+                @if (Model.Stock > 0)
+                {
+                    <span class="text-success"><i class="fa fa-check-circle me-1"></i> In Stock (@Model.Stock available)</span>
+                }
+                else
+                {
+                    <span class="text-danger"><i class="fa fa-times-circle me-1"></i> Out of Stock</span>
+                }
+            </div>
+
+            <!-- Brand -->
+            <div class="mb-3">
+                <span class="fw-bold">Brand:</span> @Model.Brand
+            </div>
+
+            <!-- Category -->
+            <div class="mb-3">
+                <span class="fw-bold">Category:</span> @Model.Category
+            </div>
+
+            <!-- Description -->
+            <div class="mb-4">
+                <span class="fw-bold">Description:</span>
+                <p class="mt-2">@Model.Description</p>
+            </div>
+
+            <!-- Quantity and Add to Cart -->
+            <div class="row g-3 mb-4">
+                <div class="col-auto">
+                    <label for="quantity" class="form-label fw-bold">Quantity:</label>
+                    <input type="number" id="quantity" class="form-control" value="1" min="1" max="@Model.Stock" style="width: 100px;">
+                </div>
+                <div class="col">
+                    <button id="addToCartBtn" class="btn btn-primary btn-lg w-100" data-product-id="@Model.Id">
+                        <i class="fa fa-shopping-cart me-2"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Add to Cart button click
+            $('#addToCartBtn').click(function() {
+                var productId = $(this).data('product-id');
+                var quantity = $('#quantity').val();
+
+                // Disable button to prevent double click
+                $(this).prop('disabled', true);
+                $(this).html('<i class="fa fa-spinner fa-spin me-2"></i> Adding...');
+
+                $.ajax({
+                    url: '@Url.Action("AddToCart", "Cart")',
+                    type: 'POST',
+                    data: {
+                        productId: productId,
+                        quantity: quantity
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Show success message
+                            alert('Product added to cart successfully!');
+
+                            // Update cart count in header
+                            updateCartCount();
+
+                            // Optionally, show a toast notification
+                            showNotification('Product added to cart!', 'success');
+                        } else {
+                            alert('Error adding product to cart. Please try again.');
+                            showNotification('Error adding to cart', 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX Error:', error);
+                        alert('Error adding product to cart. Please try again.');
+                        showNotification('Error adding to cart', 'error');
+                    },
+                    complete: function() {
+                        // Re-enable button
+                        $('#addToCartBtn').prop('disabled', false);
+                        $('#addToCartBtn').html('<i class="fa fa-shopping-cart me-2"></i> Add to Cart');
+                    }
+                });
+            });
+
+            // Function to update cart count
+            function updateCartCount() {
+                $.get('@Url.Action("GetCartCount", "Cart")', function(data) {
+                    $('#cart-count').text(data.count);
+                });
+            }
+
+            // Function to show notification
+            function showNotification(message, type) {
+                // You can implement a toast notification here
+                console.log(message, type);
+            }
+
+            // Validate quantity input
+            $('#quantity').on('input', function() {
+                var val = parseInt($(this).val());
+                var max = parseInt($(this).attr('max'));
+
+                if (val < 1) $(this).val(1);
+                if (val > max) $(this).val(max);
+                if (isNaN(val)) $(this).val(1);
+            });
+        });
+    </script>
+}

@@ -1,0 +1,91 @@
+﻿
+
+
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+    <div class="container">
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <!-- All category dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="categoryDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa fa-bars me-2"></i>All category
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="categoryDropdown">
+                        <li><a class="dropdown-item" href="@Url.Action("Index", "Products", new { category = "Computer and tech" })">Computer and tech</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Index", "Products", new { category = "Clothes and wears" })">Clothes and wears</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Index", "Products", new { category = "Home interiors" })">Home interiors</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Index", "Products", new { category = "Mobile accessory" })">Mobile accessory</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Index", "Products", new { category = "Electronics" })">Electronics</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Index", "Products", new { category = "Tools and equipments" })">Tools and equipments</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="@Url.Action("AllCategory", "Navbar")">View all</a></li>
+                    </ul>
+                </li>
+
+                <!-- Hot offers -->
+                <li class="nav-item">
+                    <a class="nav-link" href="@Url.Action("HotOffers", "Navbar")">
+                        <i class="fa me-1 text-danger"></i>Hot offers
+                    </a>
+                </li>
+
+                <!-- Gift boxes -->
+                <li class="nav-item">
+                    <a class="nav-link" href="@Url.Action("GiftBoxes", "Navbar")">
+                        <i class="fa  me-1 text-primary"></i>Gift boxes
+                    </a>
+                </li>
+
+                <!-- Projects -->
+                <li class="nav-item">
+                    <a class="nav-link" href="@Url.Action("Projects", "Navbar")">
+                        <i class="fa  me-1"></i>Projects
+                    </a>
+                </li>
+
+                <!-- Menu item -->
+                <li class="nav-item">
+                    <a class="nav-link" href="@Url.Action("MenuItem", "Navbar")">
+                        <i class="fa  me-1"></i>Menu item
+                    </a>
+                </li>
+
+                <!-- Help -->
+                <li class="nav-item">
+                    <a class="nav-link" href="@Url.Action("Help", "Navbar")">
+                        <i class="fa  me-1"></i>Help
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Right side - Language and Ship to -->
+            <div class="d-flex align-items-center">
+                <div class="dropdown me-3">
+                    <a class="dropdown-toggle text-decoration-none text-dark" href="#" role="button" id="languageDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa fa-globe me-1"></i>English, USD
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="languageDropdown">
+                        <li><a class="dropdown-item" href="@Url.Action("Language", "Navbar", new { lang = "en", currency = "USD" })">English (USD)</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Language", "Navbar", new { lang = "es", currency = "EUR" })">Spanish (EUR)</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Language", "Navbar", new { lang = "fr", currency = "EUR" })">French (EUR)</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Language", "Navbar", new { lang = "de", currency = "EUR" })">German (EUR)</a></li>
+                    </ul>
+                </div>
+
+                <div class="dropdown">
+                    <a class="dropdown-toggle text-decoration-none text-dark" href="#" role="button" id="shipDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa fa-location-dot me-1"></i>Ship to
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="shipDropdown">
+                        <li><a class="dropdown-item" href="@Url.Action("ShipTo", "Navbar", new { country = "US" })"><span class="flag-icon me-2">🇺🇸</span>United States</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("ShipTo", "Navbar", new { country = "UK" })"><span class="flag-icon me-2">🇬🇧</span>United Kingdom</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("ShipTo", "Navbar", new { country = "CA" })"><span class="flag-icon me-2">🇨🇦</span>Canada</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("ShipTo", "Navbar", new { country = "AU" })"><span class="flag-icon me-2">🇦🇺</span>Australia</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("ShipTo", "Navbar", new { country = "IN" })"><span class="flag-icon me-2">🇮🇳</span>India</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>

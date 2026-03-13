@@ -1,0 +1,177 @@
+﻿
+@model IEnumerable<EcommerceMVC.Models.Product>
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Products";
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small text-muted">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item active">@(ViewBag.CurrentCategory ?? "All Products")</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <aside class="col-lg-3 d-none d-lg-block">
+            @await Html.PartialAsync("_Filters", ViewBag.Categories as IEnumerable<string>)
+        </aside>
+
+        <main class="col-lg-9">
+            <div class="card border border-light-subtle shadow-none rounded-3 p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span class="small">@Model.Count() items in <strong class="fw-bold">@(ViewBag.CurrentCategory ?? "All Products")</strong></span>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="form-check mb-0 small">
+                            <input class="form-check-input" type="checkbox" id="verifiedOnly">
+                            <label class="form-check-label" for="verifiedOnly">Verified only</label>
+                        </div>
+                        <select class="form-select form-select-sm w-auto shadow-none">
+                            <option>Featured</option>
+                            <option>Price: Low to High</option>
+                            <option>Price: High to Low</option>
+                            <option>Newest</option>
+                        </select>
+                        <div class="btn-group shadow-none border rounded overflow-hidden">
+                            <button class="btn btn-light border-0"><i class="fa fa-th"></i></button>
+                            <button class="btn btn-white border-0 bg-secondary-subtle"><i class="fa fa-bars text-dark"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var product in Model)
+                {
+                    <div class="card border border-light-subtle shadow-none rounded-3 p-3 mb-3">
+                        <div class="row align-items-center">
+                            <div class="col-md-3 text-center mb-3 mb-md-0">
+                                <img src="@product.ImageUrl" class="img-fluid" style="max-height: 180px;" alt="@product.Name">
+                            </div>
+                            <div class="col-md-7">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1 text-dark">@product.Name</h6>
+                                    <button class="btn btn-sm btn-light border d-md-none"><i class="fa fa-heart-o"></i></button>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="fw-bold h5 mb-0">$@product.Price.ToString("F2")</span>
+                                    @if (product.OldPrice.HasValue)
+                                    {
+                                        <del class="text-muted small">$@product.OldPrice.Value.ToString("F2")</del>
+                                    }
+                                </div>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <div class="text-warning small">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= Math.Floor(product.Rating))
+                                            {
+                                                <i class="fa fa-star"></i>
+                                            }
+                                            else if (i - 0.5 <= product.Rating)
+                                            {
+                                                <i class="fa-solid fa-star-half-stroke"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="fa-regular fa-star"></i>
+                                            }
+                                        }
+                                        <span class="ms-1">@product.Rating.ToString("F1")</span>
+                                    </div>
+                                    <span class="text-muted small">• @product.Orders orders</span>
+                                    @if (product.FreeShipping)
+                                    {
+                                        <span class="text-success small fw-bold">• Free Shipping</span>
+                                    }
+                                </div>
+                                <p class="text-muted small mb-3">@(product.Description?.Length > 100 ? product.Description.Substring(0, 100) + "..." : product.Description)</p>
+                                <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="text-primary text-decoration-none fw-bold small">View details</a>
+                            </div>
+                            <div class="col-md-2 text-end d-none d-md-block">
+                                <button class="btn btn-white border text-primary shadow-sm rounded-3 p-2 add-to-cart" data-product-id="@product.Id">
+                                    <i class="fa-regular fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info text-center">
+                    No products found.
+                </div>
+            }
+            <!-- Pagination -->
+@{
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    string category = ViewBag.CurrentCategory ?? "";
+    string search = ViewBag.SearchTerm ?? "";
+    int totalProducts = ViewBag.TotalProducts ?? 0;
+}
+
+@if (totalPages > 1)
+{
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div class="text-muted small">
+                        Showing @(((currentPage - 1) * ViewBag.PageSize) + 1) - @(Math.Min(currentPage * ViewBag.PageSize, totalProducts))
+                        of @totalProducts products
+                    </div>
+
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination">
+                            @if (currentPage > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { category, search, page = currentPage - 1, pageSize = ViewBag.PageSize })">
+                                        <i class="fa fa-chevron-left"></i> Previous
+                                    </a>
+                                </li>
+                            }
+
+                            @for (int i = 1; i <= totalPages; i++)
+                            {
+                                <li class="page-item @(i == currentPage ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("Index", new { category, search, page = i, pageSize = ViewBag.PageSize })">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+
+                            @if (currentPage < totalPages)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { category, search, page = currentPage + 1, pageSize = ViewBag.PageSize })">
+                                        Next <i class="fa fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+
+                    <div>
+                        <select class="form-select form-select-sm" onchange="changePageSize(this.value)">
+                            <option value="6" selected="@(ViewBag.PageSize == 6)">6 per page</option>
+                            <option value="12" selected="@(ViewBag.PageSize == 12)">12 per page</option>
+                            <option value="24" selected="@(ViewBag.PageSize == 24)">24 per page</option>
+                            <option value="48" selected="@(ViewBag.PageSize == 48)">48 per page</option>
+                        </select>
+                    </div>
+                </div>
+}
+
+@section Scripts {
+                <script>
+                    function changePageSize(size) {
+                        var url = new URL(window.location.href);
+                        url.searchParams.set('pageSize', size);
+                        url.searchParams.set('page', 1);
+                        window.location.href = url.toString();
+                    }
+                </script>
+}

@@ -1,0 +1,110 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<header class="py-3 border-bottom bg-white">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between">
+        <!-- Logo -->
+        <a href="/" class="d-flex align-items-center mb-2 mb-lg-0 text-decoration-none">
+            <img src="~/images/logo-colored.svg" alt="Brand" height="40" />
+        </a>
+
+        <!-- Search Form -->
+        <form class="col-12 col-lg-5 mb-3 mb-lg-0 me-lg-3 d-flex" method="get" action="@Url.Action("Index", "Products")">
+            <input type="text" name="search" class="form-control" placeholder="Search" value="@Context.Request.Query["search"]" style="border-right: none; border-radius: 4px 0 0 4px;">
+            <select name="category" class="form-select" style="width: auto; border-radius: 0; max-width: 130px;">
+                <option value="">All category</option>
+                <option value="Computer and tech">Computer and tech</option>
+                <option value="Clothes and wears">Clothes and wears</option>
+                <option value="Home interiors">Home interiors</option>
+            </select>
+            <button type="submit" class="btn btn-primary" style="border-radius: 0 4px 4px 0;">
+                <i class="fa fa-search"></i>
+            </button>
+        </form>
+
+        <!-- Icons with Profile/Login Logic -->
+        <div class="d-flex text-center text-muted align-items-center">
+            <!-- Profile Button - Changes based on login status -->
+            <div class="me-3 position-relative">
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <!-- Logged In User - Shows Profile with Name -->
+                    var user = await UserManager.GetUserAsync(User);
+                    var displayName = user?.UserName?.Split('@')[0] ?? "Profile";
+
+                    <div class="dropdown">
+                        <a href="#" class="text-decoration-none text-muted" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa fa-user-circle d-block mb-1"></i>
+                            <small class="d-block">@displayName</small>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("Profile", "Account")">
+                                    <i class="fa fa-user me-2"></i>My Profile
+                                </a>
+                            </li>
+                            
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline">
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="fa fa-sign-out me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <!-- Not Logged In - Shows Login -->
+                    <a href="@Url.Action("Login", "Account")" class="text-decoration-none text-muted">
+                        <i class="fa fa-user d-block mb-1"></i>
+                        <small>Login</small>
+                    </a>
+                }
+            </div>
+
+            <!-- Message Button -->
+            <div class="me-3">
+                <a href="@Url.Action("Index", "Message")" class="text-decoration-none text-muted">
+                    <i class="fa fa-comment d-block mb-1"></i>
+                    <small>Message</small>
+                </a>
+            </div>
+
+            <!-- Orders -->
+            <div class="me-3">
+                <a href="@Url.Action("Index", "Order")" class="text-decoration-none text-muted">
+                    <i class="fa fa-heart d-block mb-1"></i>
+                    <small>Orders</small>
+                </a>
+            </div>
+
+            <!-- My Cart -->
+            <div class="position-relative">
+                <a href="@Url.Action("Index", "Cart")" class="text-decoration-none text-muted">
+                    <i class="fa fa-shopping-cart d-block mb-1"></i>
+                    <small>My cart</small>
+                </a>
+                <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 10px;">
+                    0
+                </span>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+<script>
+    $(document).ready(function() {
+        // Update cart count
+        function updateCartCount() {
+            $.get('@Url.Action("GetCartCount", "Cart")', function(data) {
+                $('#cart-count').text(data.count);
+            });
+        }
+        updateCartCount();
+    });
+</script>
